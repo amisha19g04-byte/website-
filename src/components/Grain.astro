@@ -1,0 +1,72 @@
+---
+/**
+ * Film grain / paper tooth. A single fixed noise plate over the whole page —
+ * in light mode it reads as the tooth of uncoated stock, in dark as sensor
+ * grain. Static: no JS, no animation, one inline data-URI.
+ *
+ * Z-ORDER MATTERS. This sits at 250 — above the preloader (150) and header
+ * (100), below the cursor (300). The cursor's `backdrop-filter: invert(1)`
+ * samples whatever is painted beneath it, so the grain must be underneath or
+ * the lens punches a visibly clean hole through the texture.
+ *
+ * `transition:persist` keeps the router from re-mounting it mid-swap. Under a
+ * theme swap the global `html.theme-vt *:not(:root)` rule in global.css
+ * neutralizes the name that persist implies, folding this back into the root
+ * snapshot along with everything else — nothing extra to do here.
+ */
+---
+
+<div class="grain" aria-hidden="true" transition:persist="grain"></div>
+
+<style>
+  /* Not gated on html.js — the grain is static texture, not motion, so it
+     should survive a failed script boot like any other stylistic choice.
+     fractalNoise plus a saturation-zeroing colour matrix; the tile is opaque
+     grey noise and the layer opacity does all the dosing. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: block;
+    pointer-events: none;
+    /* Two fixes over the naive version, both necessary before any of this
+       is visible at all:
+
+       1. feTurbulence writes noise into the ALPHA channel as well as the
+          colour channels, so the raw tile is largely transparent and most of
+          it never reaches the blend. feFuncA flattens alpha to 1.
+       2. The remaining grey is far too flat AND too mid-toned. feFuncR/G/B
+          remap it to mean ≈0.85, SD ≈0.18: bright, with dark specks.
+
+          The bright mean is not cosmetic. `multiply` shifts the page by
+          backdrop×(1−mean) and inverted-`screen` by (1−backdrop)×mean, so a
+          mid-grey tile drags the paper ~18 levels toward grey and washes the
+          blacks out by as much. Keeping the mean near white makes both
+          shifts ~5 levels — present as warmth, not as dirt — while the SD
+          still carries ~6 levels of actual texture. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.98' intercept='-0.286'/%3E%3CfeFuncG type='linear' slope='1.98' intercept='-0.286'/%3E%3CfeFuncB type='linear' slope='1.98' intercept='-0.286'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 170px 170px;
+
+    /* `overlay` is the wrong blend for this palette and was why the grain was
+       invisible: it scales variation by 2×(1−backdrop) on a light backdrop,
+       which on #f4f1ec is 0.086 — the texture lands below one 8-bit level no
+       matter how high the opacity goes, and near-black compresses just as
+       hard from the other end.
+
+       So each theme uses the blend that actually has headroom against its
+       own backdrop: paper takes ink specks (multiply, factor ≈ backdrop),
+       and the dark stock takes light ones (screen, factor ≈ 1−backdrop).
+       Both land ~4–5 levels of variation, with a slight tonal shift that
+       reads as warmth on paper and as film-base fog in the dark. */
+    mix-blend-mode: multiply;
+    opacity: 0.18;
+  }
+
+  /* invert flips the tile's bright mean to a dark one, so `screen` lifts the
+     blacks by a hair instead of washing them out */
+  :global(html[data-theme='dark']) .grain {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: 0.18;
+  }
+</style>

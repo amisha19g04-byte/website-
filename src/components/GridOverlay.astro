@@ -1,0 +1,127 @@
+---
+/**
+ * Press G to see the grid — the same 12 columns every layout on the site is
+ * built on (`.card-link`, `.project-meta`, `.footer-grid`), drawn in the
+ * hairline colour with column numbers along the top.
+ *
+ * The overlay lives inside `.container` so it inherits `--gutter` verbatim;
+ * that's the whole point — it has to line up with real content, not
+ * approximate it. Toggled from animations.ts (persistent chrome, bound once).
+ *
+ * `transition:persist` so the on-state survives router navigation — leaving
+ * grid mode and coming back on every page change would make it useless.
+ */
+---
+
+<div class="grid-overlay container" aria-hidden="true" transition:persist="grid-overlay">
+  <div class="grid-cols">
+    {
+      Array.from({ length: 12 }, (_, i) => (
+        <div class="grid-col">
+          <span class="grid-num micro">{String(i + 1).padStart(2, '0')}</span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<p class="grid-hint micro" data-grid-hint aria-hidden="true">
+  Press <kbd>G</kbd> for the grid
+</p>
+
+<style>
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 240; /* under the grain (250) — the grid is page furniture too */
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s cubic-bezier(0.65, 0, 0.35, 1),
+      visibility 0s linear 0.4s;
+  }
+
+  :global(html.grid-on) .grid-overlay {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.4s cubic-bezier(0.65, 0, 0.35, 1),
+      visibility 0s;
+  }
+
+  /* mirrors the 12-col grids used across the site, same gap token */
+  .grid-cols {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+  }
+
+  .grid-col {
+    position: relative;
+    height: 100%;
+    background: color-mix(in srgb, var(--accent) 3.5%, transparent);
+    border-inline: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .grid-num {
+    position: absolute;
+    top: calc(var(--header-h) + 0.5rem);
+    left: 0;
+    color: var(--accent);
+    opacity: 0.65;
+    font-size: 0.5625rem;
+  }
+
+  /* the hint shows once ever, then never again (localStorage, animations.ts) */
+  .grid-hint {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 1.25rem;
+    z-index: 260;
+    display: none;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  :global(html.js) .grid-hint {
+    display: block;
+  }
+
+  .grid-hint.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  .grid-hint kbd {
+    font: inherit;
+    color: var(--ink);
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  /* the grid is a pointer-and-keyboard affordance; below the rail breakpoint
+     the layout collapses out of 12 columns anyway, so it would be a lie */
+  @media (max-width: 1100px) {
+    .grid-overlay,
+    .grid-hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grid-overlay,
+    .grid-hint {
+      transition: none;
+    }
+  }
+</style>

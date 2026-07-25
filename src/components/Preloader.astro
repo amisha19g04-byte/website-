@@ -1,0 +1,73 @@
+---
+/**
+ * Intro curtain: name rises, curtain lifts. Runs once per session
+ * (sessionStorage flag, handled in animations.ts). Only rendered as an
+ * overlay when JS is present — without JS it stays hidden and the page
+ * is immediately readable.
+ */
+---
+
+<div class="preloader" data-preloader aria-hidden="true">
+  <!-- three panels, lifted with a stagger, instead of one slab — same
+       duration, reads as composed rather than as a page-wide wipe. They
+       overlap by 1px so no subpixel seam shows the page through mid-lift. -->
+  <div class="preloader-cols">
+    <div class="preloader-col" data-preloader-col></div>
+    <div class="preloader-col" data-preloader-col></div>
+    <div class="preloader-col" data-preloader-col></div>
+  </div>
+  <p class="preloader-name mask">
+    <span class="mask-line" data-preloader-name>Amisha Gupta<span class="accent">.</span></span>
+  </p>
+</div>
+
+<style>
+  .preloader {
+    display: none;
+  }
+
+  :global(html.js) .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    /* the panels carry the fill now, not this element — it only positions
+       the name over them and clips the columns as they lift */
+    overflow: hidden;
+  }
+
+  .preloader-cols {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+
+  .preloader-col {
+    /* +1px so adjacent panels overlap: at fractional viewport widths three
+       exact thirds leave hairline gaps that flash the page mid-lift */
+    width: calc(100% / 3 + 1px);
+    height: 100%;
+    /* matches the page's own theme, not an inverted flash — it must track
+       whichever theme resolved before paint (see Layout.astro), light or dark */
+    background: var(--bg);
+    will-change: transform;
+  }
+
+  .preloader-name {
+    position: relative; /* above the panels */
+  }
+
+  :global(html.js[data-intro-done]) .preloader,
+  :global(html.js.reduced-motion) .preloader {
+    display: none;
+  }
+
+  .preloader-name {
+    font-size: clamp(1.5rem, 4vw, 2.75rem);
+    font-weight: 640;
+    font-stretch: 115%;
+    letter-spacing: -0.02em;
+  }
+</style>

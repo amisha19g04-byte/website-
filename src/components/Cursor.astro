@@ -1,0 +1,121 @@
+---
+/**
+ * Cursor-follower — pointer devices only, driven by animations.ts.
+ * Default: small accent dot. Over links: grows slightly. Over anything
+ * marked [data-cursor-view]: becomes a large transparent circle that
+ * inverts the page behind it and says "View".
+ */
+---
+
+<div class="cursor" data-cursor aria-hidden="true" transition:persist="cursor">
+  <span class="cursor-label">View</span>
+</div>
+
+<style>
+  .cursor {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .cursor {
+      --size: 10px;
+      display: grid;
+      place-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 300;
+      width: var(--size);
+      height: var(--size);
+      margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+      border-radius: 77%;
+      background: var(--accent);
+      pointer-events: none;
+      transform: translate(-100px, -100px);
+      transition:
+        width 0.35s cubic-bezier(0.65, 0, 0.35, 1),
+        height 0.35s cubic-bezier(0.65, 0, 0.35, 1),
+        margin 0.35s cubic-bezier(0.65, 0, 0.35, 1),
+        background-color 0.25s ease,
+        opacity 0.25s ease;
+      will-change: transform;
+    }
+
+    /* over an interactive element (not a project image): a thin ring, a touch
+       larger than a button's rounded end. The ring stroke carries the same
+       invert-the-backdrop effect as the "View" lens — a radial mask hollows
+       out the centre so only the stroke band inverts what's behind it.
+
+       The ring stays a circle and stays on the pointer. A previous revision
+       welded it to the hovered control and reshaped it to that control's box,
+       which needed a padding-box `mask-composite` hollow to survive non-round
+       targets; it fought the magnetic pull and stranded the follower, so both
+       the weld and the more complex mask are gone. */
+    :global(html.js) .cursor.is-active {
+      --size: 56px; /* radius ~28px — a touch over a button's ~26px pill end */
+      --ring: 1.6px;
+      opacity: 1;
+      background: transparent;
+      /* invert only — no grayscale. The 20% desaturation was imperceptible but
+         added a second filter primitive, and WebKit re-runs the whole
+         backdrop-filter chain every frame the cursor moves. */
+      -webkit-backdrop-filter: invert(1);
+      -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--ring)),
+        #000 calc(100% - var(--ring))
+      );
+      mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--ring)),
+        #000 calc(100% - var(--ring))
+      );
+    }
+
+    :global(html.js) .cursor.is-gone {
+      opacity: 0;
+    }
+
+    /* the "View" state: transparent lens that inverts what's behind it */
+    :global(html.js) .cursor.is-view {
+      --size: 88px;
+      opacity: 1;
+      background: transparent;
+      -webkit-backdrop-filter: invert(1);
+    }
+
+    /* standard backdrop-filter split into its own @supports rule — writing it
+       alongside -webkit-backdrop-filter in the same block gets the two
+       treated as an identical-value "duplicate" by the production CSS
+       minifier (both esbuild's and lightningcss's default minify passes),
+       which silently drops the unprefixed one. That's fine for Chrome/Safari
+       (Blink+WebKit alias -webkit- to the same effect) but leaves Firefox
+       103+ — which never supported the -webkit- prefix — with no invert
+       effect at all. @supports forces two genuinely separate rules so no
+       minifier can conflate them. */
+    @supports (backdrop-filter: invert(1)) {
+      :global(html.js) .cursor.is-active,
+      :global(html.js) .cursor.is-view {
+        backdrop-filter: invert(1);
+      }
+    }
+
+    .cursor-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--bg);
+      opacity: 0;
+      transform: scale(0.6);
+      transition:
+        opacity 0.25s ease,
+        transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    :global(html.js) .cursor.is-view .cursor-label {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

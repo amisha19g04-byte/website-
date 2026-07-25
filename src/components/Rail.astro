@@ -1,0 +1,118 @@
+---
+/**
+ * Project rail — a fixed micro column in the left gutter that counts you
+ * through the featured work, with the project you're on filled in accent.
+ * It only exists while the work section is on screen (see buildRail).
+ *
+ * Deliberately NOT `transition:persist`: its contents are page-specific, so
+ * persisting would hold the previous page's entries on screen through the
+ * swap. Astro replaces the whole body on navigation, so this arrives empty
+ * and `initPage()` in animations.ts rebuilds it from the `[data-rail]`
+ * attributes on the incoming page.
+ */
+---
+
+<nav class="rail" data-rail-nav aria-hidden="true"></nav>
+
+<style>
+  .rail {
+    display: none;
+  }
+
+  /* JS-built, pointer-oriented, and it needs a gutter wide enough to sit in
+     without colliding. 600px is the floor: below it the gutter clamp is near
+     its 1.25rem minimum and even a number-only entry would touch the content
+     edge. Between 600 and 1100 the tick is dropped (see below) to stay inside
+     the narrower gutter. */
+  @media (min-width: 600px) {
+    :global(html.js) .rail {
+      position: fixed;
+      left: calc(var(--gutter) / 3);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90; /* under the header bar, over content */
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    /* presence is scoped to the featured-work section by a ScrollTrigger in
+       animations.ts — the rail is a project counter, so it has nothing to say
+       in the hero or over the contact panel */
+    :global(html.js) .rail.is-visible {
+      opacity: 1;
+    }
+  }
+
+  /* Mid/small screens: the gutter shrinks with the viewport (4vw), so shed the
+     tick and run numbers only. Number (~13px) + left offset (gutter/3) stays
+     inside the gutter down to 600px; keeping the tick would push the entry
+     past the content edge. */
+  @media (min-width: 600px) and (max-width: 1100px) {
+    /* html.js prefix outranks the base `.rail-tick { display: block }` that
+       is declared later in this file — equal specificity would let source
+       order win, and the base rule comes after this media block */
+    :global(html.js) .rail :global(.rail-tick) {
+      display: none;
+    }
+  }
+
+  /* Everything here is width-budgeted against the left gutter: the rail may
+     never reach the content edge. At ≥1101px, number (~13px) + gap (4px) +
+     tick (8px, growing to ~13px when active) ≈ 30px, inside the ~37px
+     available. Below 1101px the tick is dropped so the ~13px number alone
+     clears the narrower gutter. Widen anything and it collides with the
+     headline. */
+  .rail :global(.rail-item) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 0.5625rem;
+    font-weight: 560;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.4s ease;
+  }
+
+  .rail :global(.rail-num) {
+    opacity: 0.55;
+    transition: opacity 0.4s ease;
+  }
+
+  /* the tick grows and takes the accent as its section comes into view */
+  .rail :global(.rail-tick) {
+    display: block;
+    width: 8px;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    transition:
+      transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      background-color 0.4s ease;
+  }
+
+  .rail :global(.rail-item.is-active) {
+    color: var(--accent);
+  }
+
+  .rail :global(.rail-item.is-active .rail-num) {
+    opacity: 1;
+  }
+
+  .rail :global(.rail-item.is-active .rail-tick) {
+    transform: scaleX(1.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail,
+    .rail :global(.rail-item),
+    .rail :global(.rail-num),
+    .rail :global(.rail-tick) {
+      transition: none;
+    }
+  }
+</style>

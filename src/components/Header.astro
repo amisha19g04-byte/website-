@@ -1,0 +1,235 @@
+---
+import { site } from '../data/site';
+
+const nav = [
+  { label: 'Work', href: '/#work' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/#contact' },
+];
+---
+
+<header class="site-header container" data-header transition:persist="header">
+  <a
+    class="name-morph"
+    href="/"
+    data-home-link
+    aria-label={`${site.name} — home`}
+  >
+    <span class="name-full" aria-hidden="true"
+      >{site.name}<span class="accent">.</span></span
+    >
+    <span class="name-mini" aria-hidden="true"
+      >{site.initials}<span class="accent">.</span></span
+    >
+  </a>
+
+  <nav aria-label="Main">
+    <ul class="nav-list">
+      {
+        nav.map((item) => (
+          <li>
+            <a class="nav-link u-line micro" href={item.href} data-magnetic>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <button
+    class="theme-toggle"
+    type="button"
+    data-theme-toggle
+    aria-label="Switch color theme"
+    data-magnetic
+  >
+    <!-- sun ⇄ moon: a mask disc slides across the core to carve the crescent -->
+    <svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <mask id="theme-crescent">
+        <rect width="24" height="24" fill="white"></rect>
+        <circle class="crescent-dot" cx="24" cy="0" r="7.5" fill="black"></circle>
+      </mask>
+      <!-- r is the MOON radius; the sun state scales it down (see CSS).
+           Sizing via transform, not the CSS `r` property, because WebKit
+           doesn't support SVG geometry properties as CSS. -->
+      <circle class="sun-core" cx="12" cy="12" r="8.5" mask="url(#theme-crescent)" fill="currentColor"></circle>
+      <g class="sun-rays" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <line x1="12" y1="1.5" x2="12" y2="4"></line>
+        <line x1="12" y1="20" x2="12" y2="22.5"></line>
+        <line x1="1.5" y1="12" x2="4" y2="12"></line>
+        <line x1="20" y1="12" x2="22.5" y2="12"></line>
+        <line x1="4.6" y1="4.6" x2="6.4" y2="6.4"></line>
+        <line x1="17.6" y1="17.6" x2="19.4" y2="19.4"></line>
+        <line x1="4.6" y1="19.4" x2="6.4" y2="17.6"></line>
+        <line x1="17.6" y1="6.4" x2="19.4" y2="4.6"></line>
+      </g>
+    </svg>
+  </button>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    /* own snapshot group so view transitions never paint the page's root
+       snapshot over the fixed header (it also keeps its blur baked in) */
+    view-transition-name: site-header;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* split from the rule above — see Cursor.astro's matching comment: the
+     production CSS minifier drops the unprefixed backdrop-filter when it's
+     declared alongside -webkit-backdrop-filter in the same rule, which
+     silently kills the header blur in Firefox (103+, no -webkit- support). */
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header {
+      backdrop-filter: blur(10px);
+    }
+  }
+
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  /* name ⇄ initials swap, driven by html.scrolled */
+  .name-morph {
+    display: grid;
+    overflow: hidden;
+    font-weight: 700;
+    font-stretch: 118%;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    line-height: var(--header-h);
+    height: var(--header-h);
+  }
+
+  .name-full,
+  .name-mini {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition:
+      transform 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.4s ease;
+  }
+
+  .name-mini {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+
+  :global(html.scrolled) .name-full {
+    transform: translateY(-105%);
+    opacity: 0;
+  }
+
+  :global(html.scrolled) .name-mini {
+    transform: none;
+    opacity: 1;
+  }
+
+  .nav-list {
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-stretch: 100%;
+    transition: font-stretch 0.35s ease;
+  }
+
+  .nav-link:hover {
+    font-stretch: 122%;
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--ink);
+  }
+
+  /* light/sun: shrink the moon-sized core to r≈5 (5 / 8.5 ≈ 0.588).
+     transform + transform-box: fill-box work in every engine; CSS `r`
+     does not (WebKit). */
+  .theme-icon .sun-core {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0.588);
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .theme-icon .crescent-dot {
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .theme-icon .sun-rays {
+    transform-origin: 12px 12px;
+    transition:
+      transform 0.5s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.35s ease;
+  }
+
+  :global(html[data-theme='dark']) .theme-icon .sun-core {
+    transform: scale(1); /* full moon radius */
+  }
+
+  :global(html[data-theme='dark']) .theme-icon .crescent-dot {
+    transform: translate(-8px, 7px);
+  }
+
+  :global(html[data-theme='dark']) .theme-icon .sun-rays {
+    transform: rotate(90deg) scale(0.4);
+    opacity: 0;
+  }
+
+  /* Touch input: bring the toggle up to the ~44px minimum. The negative
+     margin keeps the icon's optical position against the gutter — without
+     it, growing the box shifts the glyph inward from the edge it aligns to.
+     (The nav links are covered by the global `.u-line` hit area.) */
+  @media (pointer: coarse) {
+    .theme-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: -0.25rem;
+    }
+  }
+
+  /* tight viewports skip the morph and stay on initials */
+  @media (max-width: 560px) {
+    .name-full {
+      display: none;
+    }
+
+    .name-mini {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .nav-link,
+    .theme-icon .sun-core,
+    .theme-icon .crescent-dot,
+    .theme-icon .sun-rays,
+    .name-full,
+    .name-mini {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,293 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="footer container" id="contact" aria-label="Contact">
+  <div class="footer-cta">
+    <p class="footer-line mask">
+      <span class="mask-line" data-footer-line
+        >Let’s work together<span class="accent">.</span></span
+      >
+    </p>
+    <div class="footer-actions fade-item" data-reveal>
+      <a class="footer-email u-line" href={`mailto:${site.email}`}>{site.email}</a>
+      <!-- label rolls up to "Copied" while a checkmark draws itself in -->
+      <button
+        class="copy-btn micro muted"
+        type="button"
+        data-copy-email={site.email}
+        aria-label="Copy email address"
+      >
+        <span class="copy-roll" aria-hidden="true">
+          <span class="copy-word copy-idle">Copy</span>
+          <span class="copy-word copy-done">
+            Copied
+            <svg class="copy-check" viewBox="0 0 12 10" width="12" height="10">
+              <path
+                d="M1 5.2 4.3 8.5 11 1.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-grid">
+    <div>
+      <h3 class="micro muted">Phone</h3>
+      <a class="u-line" href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
+    </div>
+    <div>
+      <h3 class="micro muted">Elsewhere</h3>
+      <a class="u-line" href={site.linkedin}>LinkedIn ↗</a>
+    </div>
+    <div>
+      <h3 class="micro muted">Based in</h3>
+      <p>{site.locationLong}</p>
+    </div>
+    <div class="footer-top-cell">
+      <a class="u-line micro" href="#top" data-magnetic>Back to top ↑</a>
+    </div>
+  </div>
+
+  <p class="colophon micro muted">
+    <span>© 2026 {site.name}</span>
+    <span>Designed &amp; built by hand</span>
+  </p>
+
+  <!-- closing wordmark, cropped by the viewport edge. aria-hidden: the name
+       is already in the header and the colophon above. -->
+  <div class="sign" aria-hidden="true">
+    <span class="sign-mark">{site.name}<span class="accent">.</span></span>
+  </div>
+</footer>
+
+<style>
+  /* the contact section stands on its own screen: at least a viewport tall,
+     so scrolling to the bottom lands on an uncrowded full-height panel that
+     reads as separate from the work above it */
+  .footer {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--space-section);
+    padding-bottom: 2rem;
+  }
+
+  /* the CTA grows to fill the slack and centres in it, pinning the contact
+     grid + colophon to the bottom of the panel */
+  .footer-cta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(2.5rem, 8vh, 5rem) clamp(2rem, 6vh, 3.5rem);
+  }
+
+  .footer-line {
+    font-size: clamp(1.75rem, 4.5vw, 4rem);
+    font-weight: 640;
+    font-stretch: 118%;
+    text-transform: uppercase;
+    letter-spacing: -0.024em;
+    line-height: 0.95;
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: clamp(1.25rem, 3vh, 2rem);
+  }
+
+  .footer-email {
+    font-size: clamp(1.0625rem, 2vw, 1.5rem);
+    font-weight: 540;
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .copy-btn:hover,
+  .copy-btn.is-copied {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* both words share one grid cell, so the pill never changes width */
+  .copy-roll {
+    display: grid;
+    overflow: hidden;
+    justify-items: center;
+  }
+
+  .copy-word {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    transition:
+      transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.3s ease;
+  }
+
+  .copy-done {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+
+  .copy-btn.is-copied .copy-idle {
+    transform: translateY(-115%);
+    opacity: 0;
+  }
+
+  .copy-btn.is-copied .copy-done {
+    transform: none;
+    opacity: 1;
+  }
+
+  .copy-check {
+    stroke-dasharray: 15;
+    stroke-dashoffset: 15;
+  }
+
+  .copy-btn.is-copied .copy-check {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.18s;
+  }
+
+  .copy-btn.is-copied {
+    animation: copy-pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  @keyframes copy-pop {
+    0% {
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(0.94);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-btn.is-copied {
+      animation: none;
+    }
+
+    .copy-word,
+    .copy-btn.is-copied .copy-check {
+      transition: none;
+    }
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--line);
+    padding-block: 1.5rem 3rem;
+  }
+
+  .footer-grid h3 {
+    margin-bottom: 0.375rem;
+  }
+
+  .footer-top-cell {
+    justify-self: end;
+    align-self: end;
+  }
+
+  .colophon {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.25rem;
+  }
+
+  /* the sign-off: the name at full bleed, cropped by the bottom of the page.
+     Breaks out of `.container`'s gutters with a negative inline margin and
+     eats the footer's bottom padding so it meets the true viewport edge.
+     Size is tuned so the 13 glyphs fill the width without wrapping —
+     `nowrap` plus `overflow: hidden` means an over-wide value would silently
+     amputate the surname rather than shrink. */
+  .sign {
+    overflow: hidden;
+    margin-inline: calc(var(--gutter) * -1);
+    margin-bottom: -2rem;
+    padding-inline: var(--gutter);
+    margin-top: clamp(2rem, 6vh, 4rem);
+    /* The glyph run measures 9.56em, and the usable width is the viewport
+       MINUS both gutters (this element re-applies them as padding). Get this
+       wrong and `nowrap` + `overflow: hidden` silently amputates the full
+       stop rather than shrinking.
+
+       The binding case is a narrow phone, not a desktop: below ~500px the
+       gutter clamp floors at 1.25rem and stops shrinking with the viewport,
+       so the type has to keep shrinking past it. At 320px that leaves 280px
+       for 9.56em — hence the 1.75rem floor, not a larger round number. */
+    font-size: clamp(1.75rem, 8.8vw, 9.8rem);
+    height: 0.66em; /* clips ~15% off the feet of the caps */
+  }
+
+  .sign-mark {
+    display: block;
+    line-height: 0.82;
+    font-weight: 700;
+    font-stretch: 122%;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  /* the pill is a real control, so let it grow to a fingertip on touch —
+     unlike the text links it has a visible box, and padding is the honest
+     way to size it */
+  @media (pointer: coarse) {
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: 1.125rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 1.75rem;
+    }
+
+    .footer-top-cell {
+      justify-self: start;
+    }
+  }
+
+  /* `space-between` on two long uppercase strings just wraps both into
+     ragged two-line blocks at this width. Stack them flush left. */
+  @media (max-width: 560px) {
+    .colophon {
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+  }
+</style>

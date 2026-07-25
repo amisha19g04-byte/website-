@@ -1,0 +1,238 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+
+/* PLACEHOLDER CV data — swap for the real track record */
+const experience = [
+  {
+    period: '2023 — Now',
+    role: 'Independent Designer & Developer',
+    org: 'Self-employed, Lucknow',
+    note: 'Design-led websites for founders and small teams — identity to launch.',
+  },
+  {
+    period: '2021 — 2023',
+    role: 'Product Designer',
+    org: 'Studio placeholder',
+    note: 'Interfaces and design systems for early-stage SaaS products.',
+  },
+  {
+    period: '2019 — 2021',
+    role: 'Front-end Developer',
+    org: 'Agency placeholder',
+    note: 'Built marketing sites and campaign pages with obsessive attention to motion.',
+  },
+];
+
+const education = [
+  {
+    period: '2015 — 2019',
+    role: 'B.Des, Communication Design',
+    org: 'Institute placeholder',
+  },
+];
+
+const capabilities = [
+  { label: 'Design', detail: 'Interfaces, identity, typography, art direction' },
+  { label: 'Development', detail: 'Astro, modern CSS, performance engineering' },
+  { label: 'Motion', detail: 'Micro-interactions, scroll narrative, GSAP' },
+];
+---
+
+<Layout title={`About — ${site.name}`}>
+  <main id="main" class="container about">
+    <header class="about-head">
+      <p class="micro muted fade-item" data-reveal>About</p>
+      <h1 class="about-title">
+        <span class="mask"><span class="mask-line" data-hero-line>Designer who</span></span>
+        <span class="mask"><span class="mask-line" data-hero-line>ships<span class="accent">.</span></span></span>
+      </h1>
+    </header>
+
+    <p class="manifesto scrub-words" data-scrub>
+      I design and build websites where every detail earns its place — grids
+      that breathe, type that speaks, and motion that means something. One
+      pair of hands from first sketch to production deploy, so nothing is
+      lost in translation.
+    </p>
+
+    <section class="about-section" aria-label="Capabilities">
+      <div class="section-head">
+        <h2 class="micro">01 — What I do</h2>
+      </div>
+      <ul class="capabilities">
+        {
+          capabilities.map((cap) => (
+            <li class="fade-item" data-reveal>
+              <h3 class="capability-label">{cap.label}</h3>
+              <p class="micro muted">{cap.detail}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="about-section" aria-label="Experience">
+      <div class="section-head">
+        <h2 class="micro">02 — Experience</h2>
+        <a class="micro u-line cv-link" href={site.cv} download>Download CV ↓</a>
+      </div>
+      <ol class="timeline">
+        {
+          experience.map((item) => (
+            <li class="timeline-row fade-item" data-reveal>
+              <p class="micro muted">{item.period}</p>
+              <div>
+                <h3 class="timeline-role">{item.role}</h3>
+                <p class="micro muted">{item.org}</p>
+              </div>
+              <p class="timeline-note muted">{item.note}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="about-section" aria-label="Education">
+      <div class="section-head">
+        <h2 class="micro">03 — Education</h2>
+      </div>
+      <ol class="timeline">
+        {
+          education.map((item) => (
+            <li class="timeline-row fade-item" data-reveal>
+              <p class="micro muted">{item.period}</p>
+              <div>
+                <h3 class="timeline-role">{item.role}</h3>
+                <p class="micro muted">{item.org}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="about-section about-cta" aria-label="Contact call to action">
+      <p class="fade-item" data-reveal>
+        Currently taking on select projects for late 2026.
+      </p>
+      <div class="fade-item about-cta-actions" data-reveal>
+        <a class="btn btn-solid" href={`mailto:${site.email}`} data-magnetic="0.12">
+          Get in touch
+        </a>
+        <a class="btn btn-ghost" href="/#work" data-magnetic="0.12">
+          See the work <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .about {
+    padding-top: calc(var(--header-h) + clamp(3rem, 10vh, 6rem));
+  }
+
+  .about-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .about-title {
+    font-size: clamp(3rem, 10.5vw, 9.5rem);
+    font-weight: 660;
+    font-stretch: 122%;
+    text-transform: uppercase;
+    letter-spacing: -0.028em;
+    line-height: 0.94;
+  }
+
+  .about-title :global(.mask):last-child {
+    padding-left: clamp(2rem, 8vw, 9rem);
+  }
+
+  .manifesto {
+    max-width: 26ch;
+    padding-block: clamp(3rem, 10vh, 6rem);
+    font-size: clamp(1.5rem, 3.6vw, 3rem);
+    font-weight: 540;
+    font-stretch: 106%;
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+  }
+
+  .about-section {
+    padding-bottom: clamp(3rem, 8vh, 5.5rem);
+  }
+
+  .capabilities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-top: 1.5rem;
+  }
+
+  .capability-label {
+    font-size: 1.0625rem;
+    font-weight: 620;
+    font-stretch: 112%;
+    margin-bottom: 0.375rem;
+  }
+
+  .cv-link {
+    color: var(--accent);
+  }
+
+  .timeline {
+    padding-top: 0.25rem;
+  }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 8rem 1fr 1.2fr;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: baseline;
+    padding-block: 1.375rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .timeline-role {
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+
+  .timeline-note {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .about-cta {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(2rem, 6vh, 3.5rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .about-cta-actions {
+    display: flex;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 720px) {
+    .capabilities {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .timeline-row {
+      grid-template-columns: 1fr;
+      gap: 0.375rem;
+    }
+  }
+</style>

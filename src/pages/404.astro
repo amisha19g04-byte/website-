@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+---
+
+<Layout
+  title={`Off the grid — ${site.name}`}
+  description="That page doesn’t exist."
+>
+  <main id="main" class="container notfound">
+    <p class="micro muted fade-item" data-reveal>Error 404</p>
+
+    <h1 class="notfound-title">
+      <span class="mask" aria-hidden="true"
+        ><span class="mask-line" data-hero-line>Off the</span></span
+      >
+      <span class="mask" aria-hidden="true"
+        ><span class="mask-line notfound-line-2" data-hero-line
+          >grid<span class="accent">.</span></span
+        ></span
+      >
+    </h1>
+    <span class="sr-only">Off the grid — page not found.</span>
+
+    <div class="notfound-foot">
+      <p class="notfound-body fade-item" data-reveal>
+        This page isn’t part of the layout. Nothing broke — the address just
+        doesn’t lead anywhere.
+      </p>
+      <div class="notfound-actions fade-item" data-reveal>
+        <a class="btn btn-solid" href="/" data-magnetic="0.12">Back home</a>
+        <a class="btn btn-ghost" href="/#work" data-magnetic="0.12">
+          See the work <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  /* same shape as the hero: a full panel that pins its footer to the bottom */
+  .notfound {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--header-h) + clamp(3rem, 12vh, 7rem));
+    padding-bottom: clamp(2rem, 6vh, 4rem);
+  }
+
+  .notfound-title {
+    font-size: clamp(3rem, 12vw, 11rem);
+    font-weight: 660;
+    font-stretch: 122%;
+    text-transform: uppercase;
+    letter-spacing: -0.028em;
+    line-height: 0.94;
+    padding-top: 0.5rem;
+  }
+
+  .notfound-line-2 {
+    padding-left: clamp(2rem, 10vw, 12rem);
+  }
+
+  .notfound-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+
+  .notfound-body {
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: 0.9875rem;
+    line-height: 1.6;
+  }
+
+  .notfound-actions {
+    display: flex;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+  }
+</style>

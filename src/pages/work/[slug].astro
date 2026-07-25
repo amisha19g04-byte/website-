@@ -1,0 +1,350 @@
+---
+/**
+ * Project case-study template. Fully data-driven: renders whatever
+ * section blocks a project defines in src/data/projects.ts, in order.
+ */
+import Layout from '../../layouts/Layout.astro';
+import Plate from '../../components/Plate.astro';
+import { projects, nextProject } from '../../data/projects';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const next = nextProject(project.slug);
+---
+
+<Layout
+  title={`${project.title} — ${site.name}`}
+  description={project.brief}
+>
+  <main id="main" class="container project">
+    <header class="project-head">
+      <p class="micro muted fade-item" data-reveal>
+        <a class="u-line" href="/#work">← Work</a>
+      </p>
+      <h1 class="project-title">{project.title}<span class="accent">.</span></h1>
+      <p class="project-brief fade-item" data-reveal>{project.brief}</p>
+    </header>
+
+    <div class="project-cover" transition:name={`cover-${project.slug}`}>
+      <Plate
+        color={project.color}
+        variant={project.variant}
+        image={project.cover}
+        alt={`${project.title} cover`}
+      />
+    </div>
+
+    <dl class="project-meta">
+      <div class="fade-item" data-reveal>
+        <dt class="micro muted">Client</dt>
+        <dd>{project.client}</dd>
+      </div>
+      <div class="fade-item" data-reveal>
+        <dt class="micro muted">Industry</dt>
+        <dd>{project.industry}</dd>
+      </div>
+      <div class="fade-item" data-reveal>
+        <dt class="micro muted">Role</dt>
+        <dd>{project.role.join(', ')}</dd>
+      </div>
+      <div class="fade-item" data-reveal>
+        <dt class="micro muted">Timeline</dt>
+        <dd>{project.timeline} — {project.year}</dd>
+      </div>
+    </dl>
+
+    {
+      project.sections.map((section) => {
+        if (section.kind === 'text')
+          return (
+            <section class="block block-text">
+              <h2 class="micro muted fade-item" data-reveal>
+                {section.heading}
+              </h2>
+              <p class="block-body fade-item" data-reveal>
+                {section.body}
+              </p>
+            </section>
+          );
+        if (section.kind === 'columns')
+          return (
+            <section class="block block-columns">
+              {section.columns.map((col) => (
+                <div class="fade-item" data-reveal>
+                  <h2 class="micro muted">{col.heading}</h2>
+                  <p class="block-body-sm">{col.body}</p>
+                </div>
+              ))}
+            </section>
+          );
+        if (section.kind === 'stats')
+          return (
+            <section class="block block-stats">
+              {section.stats.map((stat) => (
+                <div class="stat fade-item" data-reveal>
+                  <p class="stat-value">{stat.value}</p>
+                  <p class="micro muted">{stat.label}</p>
+                </div>
+              ))}
+            </section>
+          );
+        if (section.kind === 'plates')
+          return (
+            <section class="block block-plates">
+              {section.variants.map((v, i) => (
+                <div class="detail-plate fade-item" data-reveal>
+                  <Plate
+                    color={project.color}
+                    variant={v}
+                    image={section.images?.[i]}
+                    alt={`${project.title} — detail ${i + 1}`}
+                  />
+                </div>
+              ))}
+              {section.caption && (
+                <p class="micro muted block-caption">{section.caption}</p>
+              )}
+            </section>
+          );
+        if (section.kind === 'quote')
+          return (
+            <section class="block block-quote">
+              <blockquote class="fade-item" data-reveal>
+                <p class="quote-line">“{section.line}”</p>
+                <cite class="micro muted">— {section.attribution}</cite>
+              </blockquote>
+            </section>
+          );
+        return null;
+      })
+    }
+
+    <a
+      class="next-project"
+      href={`/work/${next.slug}/`}
+      aria-label={`Next project: ${next.title}`}
+    >
+      <div class="next-text">
+        <p class="micro muted">Next project</p>
+        <p class="next-title">{next.title}<span class="accent">.</span></p>
+        <p class="micro muted">{next.industry} — {next.year}</p>
+      </div>
+      <div
+        class="next-cover"
+        data-cursor-view
+        data-plate-hover
+        transition:name={`cover-${next.slug}`}
+      >
+        <Plate
+          color={next.color}
+          variant={next.variant}
+          image={next.cover}
+          alt={`${next.title} cover`}
+        />
+      </div>
+    </a>
+  </main>
+</Layout>
+
+<style>
+  .project {
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 8vh, 5rem));
+  }
+
+  .project-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: clamp(1.75rem, 5vh, 3rem);
+  }
+
+  .project-title {
+    font-size: clamp(3.25rem, 12vw, 11rem);
+    font-weight: 660;
+    font-stretch: 122%;
+    text-transform: uppercase;
+    letter-spacing: -0.028em;
+    line-height: 0.92;
+  }
+
+  .project-brief {
+    max-width: 44ch;
+    font-size: clamp(1.0625rem, 1.8vw, 1.375rem);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .project-cover {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .project-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--line);
+    padding-block: 1.5rem;
+    margin: 0;
+  }
+
+  .project-meta dt {
+    margin-bottom: 0.375rem;
+  }
+
+  .project-meta dd {
+    margin: 0;
+    font-weight: 540;
+  }
+
+  .block {
+    padding-top: clamp(3.5rem, 10vh, 6.5rem);
+  }
+
+  .block-text {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: clamp(1rem, 3vw, 3rem);
+  }
+
+  .block-body {
+    max-width: 58ch;
+    font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+    line-height: 1.55;
+    font-weight: 480;
+  }
+
+  .block-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .block-columns h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .block-body-sm {
+    max-width: 46ch;
+    line-height: 1.65;
+  }
+
+  .block-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .stat {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+
+  .stat-value {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 640;
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+  }
+
+  .block-plates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+  }
+
+  .detail-plate {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .block-caption {
+    grid-column: 1 / -1;
+  }
+
+  .block-quote blockquote {
+    margin: 0;
+    border-left: 2px solid var(--accent);
+    padding-left: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .quote-line {
+    max-width: 26ch;
+    font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+    font-weight: 560;
+    font-stretch: 108%;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.875rem;
+  }
+
+  .next-project {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    border-top: 1px solid var(--line);
+    margin-top: clamp(4rem, 12vh, 7.5rem);
+    padding-top: clamp(2rem, 6vh, 3.5rem);
+  }
+
+  .next-title {
+    font-size: clamp(2.5rem, 7vw, 6.5rem);
+    font-weight: 660;
+    font-stretch: 122%;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
+    margin-block: 0.5rem;
+    transition: font-stretch 0.4s ease;
+  }
+
+  .next-project:hover .next-title {
+    font-stretch: 125%;
+  }
+
+  .next-cover {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  @media (max-width: 720px) {
+    .project-meta {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .block-text,
+    .block-columns {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    /* stats stay paired rather than collapsing to one column: the values are
+       short (clamp bottoms out at 36px) and three full-width rows turned a
+       compact figure block into a long scroll for no gain */
+    .block-stats {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .block-plates {
+      grid-template-columns: 1fr;
+    }
+
+    .next-project {
+      grid-template-columns: 1fr;
+    }
+
+    .next-cover {
+      order: -1;
+    }
+  }
+</style>

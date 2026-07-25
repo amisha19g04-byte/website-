@@ -1,0 +1,453 @@
+/* ---------------------------------------------------------------------------
+   Amisha Gupta — Portfolio
+   Swiss / International Style: one grotesque family (Archivo Variable,
+   weight 100–900 + width 62.5–125%), strict grid, hairline rules,
+   one vermilion accent. All motion lives on transform/opacity.
+--------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-variable.woff2') format('woff2-variations');
+}
+
+/* ------------------------------------------------- tokens */
+:root {
+  --bg: #f4f1ec;
+  --ink: #161513;
+  --muted: #5c5852; /* ≥4.5:1 on --bg for the 11px micro labels */
+  --line: rgba(22, 21, 19, 0.16);
+  --accent: #e63312;
+  --plate-ink: #f4f1ec;
+
+  --font: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* fluid type scale */
+  --text-display: clamp(3.25rem, 12.5vw, 11.5rem);
+  --text-huge: clamp(2.25rem, 7vw, 6rem);
+  --text-title: clamp(1.5rem, 3.5vw, 3rem);
+  --text-body: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  --text-micro: 0.6875rem;
+
+  --space-section: clamp(6rem, 16vh, 11rem);
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --header-h: 4rem;
+}
+
+:root[data-theme='dark'] {
+  --bg: #121110;
+  --ink: #ece9e2;
+  --muted: #99958d;
+  --line: rgba(236, 233, 226, 0.16);
+  --accent: #ff4a2e;
+  --plate-ink: #121110;
+}
+
+/* ------------------------------------------------- reset / base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.lenis {
+  scroll-behavior: auto; /* Lenis drives scrolling */
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: 420;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+/* ---- theme swap: radial flood from the toggle button (View Transitions) ----
+   theme.ts clips ::view-transition-new(root) with a circle growing from the
+   button. The reveal is clean ONLY because every named snapshot is folded back
+   into the root here — otherwise the header/cursor/card covers get their own
+   snapshots the root clip never touches, and the outgoing sun bleeds through
+   the translucent bar. Scoped to html.theme-vt so router page-navigation
+   transitions keep their own named morphs. */
+html.theme-vt *:not(:root) {
+  /* !important overrides Astro's inline transition:name / transition:persist */
+  view-transition-name: none !important;
+}
+
+/* New theme sits on top and the clip reveals it; the old theme shows through
+   outside the circle. Both UA cross-fades are cancelled so the clip is the
+   only thing that reads.
+
+   The flood is a CSS animation, not a WAAPI one applied to the pseudo from
+   JS — see theme.ts for why. theme.ts publishes --flood-x/y/r on :root and
+   the pseudo tree inherits them from the originating element. The fallbacks
+   in `var()` matter: if a value were ever missing, an unresolved var makes
+   clip-path invalid at computed-value time and the whole reveal silently
+   disappears, so the defaults degrade to a centred flood instead. */
+html.theme-vt::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+html.theme-vt::view-transition-new(root) {
+  animation: theme-flood 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  mix-blend-mode: normal;
+  z-index: 2;
+}
+
+@keyframes theme-flood {
+  from {
+    clip-path: circle(0px at var(--flood-x, 50%) var(--flood-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--flood-r, 150vmax) at var(--flood-x, 50%) var(--flood-y, 50%));
+  }
+}
+
+/* fallback crossfade — used only where the View Transitions API is missing
+   (theme.ts falls back to html.theming). Ease color-bearing properties only,
+   so GSAP-driven transforms (cursor, plates, magnetic) aren't throttled, and
+   let the sun⇄moon icon morph live on its own transforms. */
+html.theming,
+html.theming *,
+html.theming *::before,
+html.theming *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.theming .theme-icon,
+html.theming .theme-icon * {
+  transition-property: transform, opacity;
+  transition-duration: 0.5s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.5rem 0.875rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: translateY(-300%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* visually hidden but announced — used where a visual cue (the availability
+   dot, the split 404 headline) carries meaning the accessibility tree needs
+   spelled out */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------- shared vocabulary */
+.container {
+  padding-inline: var(--gutter);
+}
+
+.micro {
+  font-size: var(--text-micro);
+  font-weight: 560;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+/* section scaffolding: numbered header row above a hairline */
+.section {
+  padding-block: var(--space-section) 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-head h2 {
+  white-space: nowrap;
+}
+
+.section-head p {
+  text-align: right;
+}
+
+/* buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8125rem 1.625rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 580;
+  font-stretch: 108%;
+  letter-spacing: 0.01em;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    font-stretch 0.35s ease;
+}
+
+.btn:hover {
+  font-stretch: 112%;
+}
+
+.btn-solid {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn-solid:hover {
+  background: var(--accent);
+  color: #f4f1ec;
+}
+
+.btn-ghost {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+
+/* underline that draws in from the left */
+.u-line {
+  position: relative;
+}
+
+.u-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.15em;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.u-line:hover::after,
+.u-line:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Touch input: every underlined link is text-height (the micro ones are only
+   ~17–25px tall), well under the ~44px a fingertip needs. Expand the hit area
+   with an invisible ::before overlay rather than padding — the underline is an
+   ::after pinned to the element box, so padding would drag the rule away from
+   the text it belongs to. ::before is free here; nothing else uses it.
+   Horizontal bleed is kept small (4px) so neighbours in a tight row — the
+   footer's email and Copy button sit 20px apart — can't have their targets
+   overlap. */
+@media (pointer: coarse) {
+  .u-line::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+}
+
+/* ------------------------------------------------- animation vocabulary
+   (global — spans are injected by JS, so these can't be Astro-scoped) */
+.mask {
+  overflow: hidden;
+  display: block;
+}
+
+.mask-line {
+  display: block;
+  will-change: transform;
+}
+
+/* JS present → start reveal targets hidden; GSAP brings them in.
+   No JS or reduced motion → everything simply shows. */
+html.js .mask-line {
+  transform: translateY(110%);
+}
+
+html.js .fade-item {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.word {
+  display: inline-block;
+}
+
+/* native cursor yields to the follower on capable devices */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.js,
+  html.js * {
+    cursor: none;
+  }
+}
+
+/* hero easter egg: a liquid band of accent color flows across the letters on
+   click (--p is tweened per-char by animations.ts via GSAP). Color only —
+   the text never moves. No hover state: the letters rest in ink until clicked.
+   --p drives the color directly, so no CSS color transition (it would smear
+   the wavefront). */
+@property --p {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.char {
+  display: inline-block;
+  color: color-mix(in srgb, var(--accent) calc(var(--p) * 100%), currentColor);
+}
+
+/* the full stop the flow leaves behind — matches the "Amisha Gupta." dot */
+.char.is-lit {
+  color: var(--accent);
+}
+
+/* scroll-velocity response. animations.ts writes a signed, clamped velocity
+   here from the Lenis scroll handler; the plates consume it as a pure
+   transform (see [data-card-cover] .plate below). Deliberately NOT wired to
+   font-stretch — that's a layout property, and reflowing display-size type
+   every scroll frame would wreck the very smoothness this is meant to
+   flatter. Transform-only keeps it on the compositor. */
+@property --vel {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* a fast scroll stretches the covers a touch along the travel axis, the way a
+   whip-pan smears a frame.
+
+   It rides on its own dedicated wrapper for a reason: GSAP writes INLINE
+   transforms to `[data-card-cover]` (the reveal's `y`) and to `.plate` (hover
+   scale + parallax), and an inline transform beats any stylesheet rule. This
+   element is the one link in the chain GSAP never touches, so the three
+   effects multiply through the transform hierarchy instead of clobbering
+   each other. */
+html.js .cover-vel {
+  height: 100%;
+  transform: scaleY(calc(1 + var(--vel) * 0.03))
+    scaleX(calc(1 - var(--vel) * 0.012));
+}
+
+/* scrub reveal dims words by mixing ink toward the background instead of
+   dropping opacity — floor of 55% ink keeps ≥3:1 contrast (large text)
+   in both themes, and stays correct if the theme flips mid-read */
+@property --w {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 100;
+}
+
+html.js .scrub-words .word {
+  --w: 55;
+  color: color-mix(in srgb, var(--ink) calc(var(--w) * 1%), var(--bg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .mask-line {
+    transform: none;
+  }
+
+  html.js .fade-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  html.js .scrub-words .word {
+    --w: 100;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+

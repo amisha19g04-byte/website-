@@ -1,0 +1,147 @@
+---
+import { projects } from '../data/projects';
+import Plate from './Plate.astro';
+---
+
+<section class="section container" id="work" data-rail-scope aria-label="Featured work">
+  <div class="section-head">
+    <h2 class="micro">01 — Featured Work</h2>
+    <p class="micro muted">{projects.length} projects</p>
+  </div>
+
+  <ul class="card-list">
+    {
+      projects.map((project, i) => (
+        <li class="card" data-rail={project.title} class:list={{ 'card-flip': i % 2 === 1 }}>
+          <a
+            class="card-link"
+            href={`/work/${project.slug}/`}
+            aria-label={`View project: ${project.title} — ${project.industry}`}
+          >
+            <div
+              class="card-cover"
+              data-card-cover
+              data-cursor-view
+              data-plate-hover
+              transition:name={`cover-${project.slug}`}
+            >
+              {/* untouched by GSAP — carries the --vel scroll stretch, see
+                  global.css. Nesting keeps it from fighting the reveal's
+                  inline transform on the cover or the hover tween on .plate */}
+              <div class="cover-vel">
+                <Plate
+                  color={project.color}
+                  variant={project.variant}
+                  image={project.cover}
+                  alt={`${project.title} cover`}
+                />
+              </div>
+            </div>
+            <div class="card-text" data-card-text>
+              <p class="micro muted fade-item" data-reveal>
+                {String(i + 1).padStart(2, '0')} — {project.industry}
+              </p>
+              <h3 class="card-title fade-item" data-reveal>
+                {project.title}
+              </h3>
+              <p class="card-brief fade-item" data-reveal>
+                {project.brief}
+              </p>
+              <p class="card-cta micro fade-item" data-reveal>
+                View project <span aria-hidden="true">→</span>
+              </p>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4rem, 10vh, 7.5rem);
+    padding-top: clamp(2.5rem, 6vh, 4.5rem);
+  }
+
+  .card-link {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: end;
+  }
+
+  .card-cover {
+    grid-column: 1 / 8;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  /* plate hover scale + parallax are driven by animations.ts
+     ([data-plate-hover]) so they compose with the scroll reveal */
+
+  .card-text {
+    grid-column: 8 / 13;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .card-flip .card-cover {
+    grid-column: 6 / 13;
+    order: 2;
+  }
+
+  .card-flip .card-text {
+    grid-column: 1 / 6;
+    order: 1;
+  }
+
+  .card-title {
+    font-size: var(--text-huge);
+    font-weight: 640;
+    font-stretch: 116%;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    transition: font-stretch 0.4s ease;
+  }
+
+  .card-link:hover .card-title {
+    font-stretch: 125%;
+  }
+
+  .card-brief {
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: 0.9875rem;
+    line-height: 1.6;
+  }
+
+  .card-cta {
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .card-link,
+    .card-flip .card-link {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.25rem;
+    }
+
+    .card-cover,
+    .card-flip .card-cover {
+      order: 1;
+    }
+
+    .card-text,
+    .card-flip .card-text {
+      order: 2;
+    }
+  }
+</style>
